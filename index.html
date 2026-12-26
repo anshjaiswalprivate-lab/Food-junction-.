@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Junction | Order Online</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  color: #222;
+}
+
+header {
+  background: #202020;
+  color: white;
+  padding: 22px 16px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 27px;
+  color: #ffbd59;
+}
+
+header p {
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+.table-info {
+  background: #fff1dc;
+  color: #8a4b00;
+  padding: 12px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 18px;
+}
+
+h2 {
+  margin: 15px 0;
+}
+
+.categories {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.categories button {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.food-card {
+  background: white;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 2px 9px #00000012;
+}
+
+.food-card img {
+  width: 100%;
+  height: 125px;
+  object-fit: cover;
+}
+
+.food-info {
+  padding: 12px;
+}
+
+.food-info h3 {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.food-info p {
+  color: #666;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.price {
+  font-weight: bold;
+  color: #168342;
+}
+
+.add-btn, .order-btn {
+  border: none;
+  background: #ed741c;
+  color: white;
+  padding: 11px;
+  border-radius: 7px;
+  width: 100%;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.cart {
+  background: white;
+  border-radius: 13px;
+  padding: 17px;
+  margin-top: 25px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.qty button {
+  padding: 4px 9px;
+  margin: 0 3px;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.notice {
+  color: #777;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+}
+
+@media(max-width:380px) {
+  .food-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🍔 FOOD JUNCTION</h1>
+  <p>Fresh Food • Great Taste • Happy Moments</p>
+</header>
+
+<div class="table-info">
+  Your Table: <span id="tableNumber">Not selected</span>
+</div>
+
+<main class="container">
+
+  <h2>Our Menu 🍽️</h2>
+
+  <div class="categories">
+    <button onclick="filterFood('All')">All</button>
+    <button onclick="filterFood('Burger')">Burgers</button>
+    <button onclick="filterFood('Pizza')">Pizza</button>
+    <button onclick="filterFood('Snacks')">Snacks</button>
+    <button onclick="filterFood('Drinks')">Drinks</button>
+  </div>
+
+  <div class="food-grid" id="foodGrid"></div>
+
+  <section class="cart">
+    <h2>🛒 Your Cart</h2>
+    <div id="cartItems">Your cart is empty.</div>
+
+    <div class="total">
+      Total: ₹<span id="total">0</span>
+    </div>
+
+    <h2>Customer Details</h2>
+
+    <input id="customerName"
+      placeholder="Enter your name">
+
+    <input id="phone"
+      type="tel"
+      inputmode="numeric"
+      placeholder="Phone number (optional)"
+      maxlength="10">
+
+    <textarea id="instructions"
+      placeholder="Special instructions (optional)"></textarea>
+
+    <button class="order-btn" onclick="placeOrder()">
+      Place Demo Order
+    </button>
+
+    <p class="notice">
+      Demo only: Orders are not sent to a real restaurant.
+      Do not enter real customer or payment information.
+    </p>
+
+    <div id="confirmation"></div>
+  </section>
+
+</main>
+
+<footer>
+  Food Junction © 2026
+  <br>
+  Demo Restaurant Ordering Website
+</footer>
+
+<script>
+
+const table = new URLSearchParams(
+  window.location.search
+).get("table");
+
+document.getElementById("tableNumber").textContent =
+  table && /^[A-Za-z0-9-]{1,10}$/.test(table)
+    ? table
+    : "Not selected";
+
+const foods = [
+  {
+    id: 1,
+    name: "Veg Burger",
+    price: 99,
+    category: "Burger",
+    description: "Fresh and delicious burger",
+    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"
+  },
+  {
+    id: 2,
+    name: "Cheese Pizza",
+    price: 149,
+    category: "Pizza",
+    description: "Cheesy and tasty pizza",
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500"
+  },
+  {
+    id: 3,
+    name: "Veg Momos",
+    price: 79,
+    category: "Snacks",
+    description: "Steamed vegetable momos",
+    image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=500"
+  },
+  {
+    id: 4,
+    name: "French Fries",
+    price: 89,
+    category: "Snacks",
+    description: "Crispy golden fries",
+    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500"
+  },
+  {
+    id: 5,
+    name: "Cold Coffee",
+    price: 59,
+    category: "Drinks",
+    description: "Chilled creamy coffee",
+    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500"
+  },
+  {
+    id: 6,
+    name: "Fresh Juice",
+    price: 69,
+    category: "Drinks",
+    description: "Refreshing fruit drink",
+    image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=500"
+  }
+];
+
+let cart = {};
+
+function renderFoods(category = "All") {
+  const grid = document.getElementById("foodGrid");
+
+  grid.innerHTML = foods
+    .filter(food =>
+      category === "All" ||
+      food.category === category
+    )
+    .map(food => `
+      <article class="food-card">
+        <img
+          src="${food.image}"
+          alt="${food.name}"
+          loading="lazy"
+        >
+        <div class="food-info">
+          <h3>${food.name}</h3>
+          <p>${food.description}</p>
+          <span class="price">₹${food.price}</span>
+          <button class="add-btn"
+            onclick="addToCart(${food.id})">
+            Add to Cart
+          </button>
+        </div>
+      </article>
+    `).join("");
+}
+
+function filterFood(category) {
+  renderFoods(category);
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  renderCart();
+}
+
+function changeQty(id, change) {
+  cart[id] = (cart[id] || 0) + change;
+
+  if (cart[id] <= 0) {
+    delete cart[id];
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const area = document.getElementById("cartItems");
+
+  let total = 0;
+
+  if (Object.keys(cart).length === 0) {
+    area.textContent = "Your cart is empty.";
+  } else {
+    area.innerHTML = Object.entries(cart)
+      .map(([id, qty]) => {
+        const food = foods.find(
+          item => item.id === Number(id)
+        );
+
+        total += food.price * qty;
+
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${food.name}</strong>
+              <br>
+              ₹${food.price * qty}
+            </div>
+            <div class="qty">
+              <button onclick="changeQty(${id}, -1)">−</button>
+              ${qty}
+              <button onclick="changeQty(${id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+  }
+
+  document.getElementById("total").textContent = total;
+}
+
+function placeOrder() {
+  const name = document.getElementById(
+    "customerName"
+  ).value.trim();
+
+  const items = Object.keys(cart);
+
+  if (!name) {
+    alert("Please enter your name.");
+    return;
+  }
+
+  if (!table || !/^[A-Za-z0-9-]{1,10}$/.test(table)) {
+    alert("Please scan a valid table QR code.");
+    return;
+  }
+
+  if (items.length === 0) {
+    alert("Please add food to your cart.");
+    return;
+  }
+
+  const order = {
+    customer: name,
+    table: table,
+    items: items.map(id => ({
+      name: foods.find(
+        food => food.id === Number(id)
+      ).name,
+      quantity: cart[id]
+    })),
+    total: Number(
+      document.getElementById("total").textContent
+    )
+  };
+
+  document.getElementById(
+    "confirmation"
+  ).innerHTML = `
+    <h3>Demo Order Created! 🎉</h3>
+    <p>Customer: ${escapeHTML(order.customer)}</p>
+    <p>Table: ${escapeHTML(order.table)}</p>
+    <p>Total: ₹${order.total}</p>
+    <p>This is a local demo. No real order was sent.</p>
+  `;
+
+  cart = {};
+  renderCart();
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+renderFoods();
+renderCart();
+
+</script>
+</body>
+</html>
